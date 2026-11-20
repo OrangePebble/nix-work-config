@@ -1,0 +1,286 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny",
+    },
+    {
+      "action": "provider.use",
+      "resource": "github-copilot",
+      "effect": "allow",
+    },
+  ],
+  "mcp": {
+    "servers": {
+      "donsetch": {
+        "codemode": true,
+        "command": ["donsetch", "mcp", "--supervised"],
+        "timeout": {
+          "execution": 600000,
+        },
+        "type": "local",
+      },
+    },
+  },
+  "model": "github-copilot/gpt-6-luna",
+  "websearch": false,
+  // Ordered native rules: action, effect, then unpadded resource.
+  // prettier-ignore
+  "permissions": [
+    // Ask by default. Later matching rules take precedence.
+    { "action": "*",                       "effect": "ask",   "resource": "*"},
+
+    // Inspection, skill loading and questions.
+    { "action": "read",                    "effect": "allow", "resource": "*"},
+    { "action": "glob",                    "effect": "allow", "resource": "*"},
+    // CC Safety Net checks explicit search paths. Recursive result filtering is NOT
+    // guaranteed; like shell grep, this is a pragmatic grant, not secret containment.
+    { "action": "grep",                    "effect": "allow", "resource": "*"},
+    { "action": "skill",                   "effect": "allow", "resource": "*"},
+    { "action": "question",                "effect": "allow", "resource": "*"},
+
+    // DonSeTch-only web research. Native search is also disabled above.
+    // Deny native actions explicitly so inherited agent grants cannot enable them.
+    { "action": "webfetch",                "effect": "deny",  "resource": "*"},
+    { "action": "websearch",               "effect": "deny",  "resource": "*"},
+    { "action": "donsetch_web_fetch",      "effect": "allow", "resource": "*"},
+    { "action": "donsetch_web_search",     "effect": "allow", "resource": "*"},
+    { "action": "donsetch_web_crawl",      "effect": "allow", "resource": "*"},
+    { "action": "donsetch_web_screenshot", "effect": "allow", "resource": "*"},
+
+    // Code Mode: nested built-in and MCP calls retain their own checks.
+    { "action": "execute",                 "effect": "allow", "resource": "*"},
+
+    // Pi write + edit map to native edit (writes and patches share this action).
+    // Pi path_write has no cross-tool equivalent: these govern native edits ONLY.
+    // Retain the default ask, with a client-neutral /tmp/ai exception.
+    { "action": "edit",                    "effect": "ask",   "resource": "*"},
+    { "action": "edit",                    "effect": "allow", "resource": "/tmp/ai"},
+    { "action": "edit",                    "effect": "allow", "resource": "/tmp/ai/*"},
+
+    // Pi open_for_user: no corresponding native OpenCode tool is installed.
+    // { "action": "open_for_user",           "effect": "allow", "resource": "*"},
+
+    // Pi external_directory: these grants were already bidirectional in Pi.
+    { "action": "external_directory",      "effect": "ask",   "resource": "*"},
+    { "action": "external_directory",      "effect": "allow", "resource": "/tmp/ai"},
+    { "action": "external_directory",      "effect": "allow", "resource": "/tmp/ai/*"},
+    { "action": "external_directory",      "effect": "allow", "resource": "~/simulation_outputs"},
+    { "action": "external_directory",      "effect": "allow", "resource": "~/simulation_outputs/*"},
+
+    // DISABLED: Pi's Bazel-argument parser workarounds are not trusted directories.
+    // OpenCode does not need these token-gating exceptions.
+    // { "action": "external_directory",      "effect": "allow", "resource": "/..."},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/Core/Environment*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/engine*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/tools/env_simulator*"},
+
+    // DISABLED: Pi external_directory_read cannot be represented directionally.
+    // Uncommenting these native rules would ALSO waive the write-side boundary.
+    // They would not reproduce Pi's shell-operand path checks either.
+    // { "action": "external_directory",      "effect": "allow", "resource": "/etc"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/etc/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/nix/store"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/nix/store/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/usr/share"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "/usr/share/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/niri"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/niri/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/nvim"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/nvim/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/pi"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/pi/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/tmux"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.config/tmux/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.local/share/nvim"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.local/share/nvim/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/home/nix-config"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/home/nix-config/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.cache/bazel"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/.cache/bazel/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/nix-work-config"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/nix-work-config/*"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/projects"},
+    // { "action": "external_directory",      "effect": "allow", "resource": "~/projects/*"},
+
+    // Pi path denies map to read + edit, NOT to a cross-tool filesystem sandbox.
+    // In particular, allowing a shell command would not apply these file rules.
+    { "action": "read",                    "effect": "deny",  "resource": "*.env"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.env"},
+    { "action": "read",                    "effect": "deny",  "resource": "*.env.*"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.env.*"},
+    // Pi path_read exception: sample environments may be read, not edited.
+    // Keep this before the private-directory and known-secret denials below.
+    { "action": "read",                    "effect": "allow", "resource": "*.env.example"},
+    { "action": "read",                    "effect": "deny",  "resource": "*.key"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.key"},
+    { "action": "read",                    "effect": "deny",  "resource": "*.p12"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.p12"},
+    { "action": "read",                    "effect": "deny",  "resource": "*.pem"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.pem"},
+    { "action": "read",                    "effect": "deny",  "resource": "*.pfx"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*.pfx"},
+
+    // Private key directories (native home-directory expansion).
+    { "action": "read",                    "effect": "deny",  "resource": "~/.gnupg"},
+    { "action": "edit",                    "effect": "deny",  "resource": "~/.gnupg"},
+    { "action": "read",                    "effect": "deny",  "resource": "~/.gnupg/*"},
+    { "action": "edit",                    "effect": "deny",  "resource": "~/.gnupg/*"},
+    { "action": "read",                    "effect": "deny",  "resource": "~/.ssh"},
+    { "action": "edit",                    "effect": "deny",  "resource": "~/.ssh"},
+    { "action": "read",                    "effect": "deny",  "resource": "~/.ssh/*"},
+    { "action": "edit",                    "effect": "deny",  "resource": "~/.ssh/*"},
+
+    // Known secret and history filenames, including nested paths.
+    { "action": "read",                    "effect": "deny",  "resource": ".bash_history"},
+    { "action": "edit",                    "effect": "deny",  "resource": ".bash_history"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/.bash_history"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/.bash_history"},
+    { "action": "read",                    "effect": "deny",  "resource": ".envrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": ".envrc"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/.envrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/.envrc"},
+    { "action": "read",                    "effect": "deny",  "resource": ".netrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": ".netrc"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/.netrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/.netrc"},
+    { "action": "read",                    "effect": "deny",  "resource": ".zsh_history"},
+    { "action": "edit",                    "effect": "deny",  "resource": ".zsh_history"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/.zsh_history"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/.zsh_history"},
+    { "action": "read",                    "effect": "deny",  "resource": "_netrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": "_netrc"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/_netrc"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/_netrc"},
+    { "action": "read",                    "effect": "deny",  "resource": "credentials"},
+    { "action": "edit",                    "effect": "deny",  "resource": "credentials"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/credentials"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/credentials"},
+    { "action": "read",                    "effect": "deny",  "resource": "id_dsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "id_dsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/id_dsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/id_dsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "id_ecdsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "id_ecdsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/id_ecdsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/id_ecdsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "id_ed25519"},
+    { "action": "edit",                    "effect": "deny",  "resource": "id_ed25519"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/id_ed25519"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/id_ed25519"},
+    { "action": "read",                    "effect": "deny",  "resource": "id_rsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "id_rsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/id_rsa"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/id_rsa"},
+    { "action": "read",                    "effect": "deny",  "resource": "identity"},
+    { "action": "edit",                    "effect": "deny",  "resource": "identity"},
+    { "action": "read",                    "effect": "deny",  "resource": "*/identity"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*/identity"},
+
+    // Pi path_read/path_write /dev/null exceptions, for native file tools only.
+    { "action": "read",                    "effect": "allow", "resource": "/dev/null"},
+    { "action": "edit",                    "effect": "allow", "resource": "/dev/null"},
+
+    // Shell is allow-by-default, subject to CC Safety Net's independent veto.
+    // No copied Pi command allowlist: unlisted commands/scripts/builds may run.
+    { "action": "shell",                   "effect": "allow", "resource": "*"},
+
+    // Consent for known gaps: ordinary mutation is NOT generally blocked upstream.
+    // Leading wildcards also catch common wrappers and absolute executable paths.
+    // These are raw-text heuristics, NOT argument parsing or a filesystem sandbox.
+    { "action": "shell",                   "effect": "ask",   "resource": "*rm *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*rmdir *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*mv *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*cp *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tee *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*truncate *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *push*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *commit*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*sudo *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*doas *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*su *"},
+
+    // Output/dynamic operands: Strict still permits ordinary redirects, variables,
+    // and some output flags. Quoted harmless text can also match and prompt.
+    { "action": "shell",                   "effect": "ask",   "resource": "*>*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*<*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*$*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*`*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*--*output*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*sort *-o*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tree *-o*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*qsv *-o*"},
+    // Pi's *.env pattern is broader than CC Safety Net's .env basename family.
+    { "action": "shell",                   "effect": "ask",   "resource": "*.env*"},
+
+    // Known execution/write switches, not a second list of destructive commands.
+    { "action": "shell",                   "effect": "ask",   "resource": "*fd*--exec*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*fd*-x *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*fd*-X *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*find *-exec*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*find *-ok*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*find *-delete*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*find *-fprint*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*find *-fls*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*rg *--pre*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*file *-C*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*file *--compile*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*date *--s*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*date *-s*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *--ext-diff*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *--textconv*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *--filters*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *-c *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *--config-env*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*git *ls-remote *-u*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*clangd *--query-driver*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tar *--*command*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tar *--checkpoint-action*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tar *--use-compress-program*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*tar *-I *"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*qsv *fetch*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*qsv *foreach*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*qsv *luau*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*qsv *py *"},
+
+    // Review guard/config management and explicit environment dumping.
+    // CC Safety Net protects its own policy; these are additional consent points.
+    { "action": "shell",                   "effect": "ask",   "resource": "*cc-safety-net*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*opencode *plugin*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "*opencode *config*"},
+    { "action": "shell",                   "effect": "ask",   "resource": "env"},
+    { "action": "shell",                   "effect": "ask",   "resource": "printenv *"},
+    { "action": "shell",                   "effect": "deny",  "resource": "printenv"},
+
+    // Pi write/edit lockfiles, plus the existing OpenCode-specific lockfile names.
+    { "action": "edit",                    "effect": "deny",  "resource": "*.lock"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*package-lock.json"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*npm-shrinkwrap.json"},
+    { "action": "edit",                    "effect": "deny",  "resource": "*pnpm-lock.yaml"}
+  ],
+  "plugins": [
+    "{env:HOME}/projects/smokescreen-artificial-brain-opencode",
+    "cc-safety-net@2.8.1",
+  ],
+  "providers": {
+    "github-copilot": {
+      "models": {
+        "gpt-6-luna": {
+          "limit": {
+            "context": 272000,
+          },
+        },
+        "gpt-6.1-sol": {
+          "limit": {
+            "context": 272000,
+          },
+        },
+      },
+    },
+  },
+  "share": "disabled",
+  "update": "disable",
+}

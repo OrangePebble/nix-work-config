@@ -5,5 +5,11 @@
   ...
 }:
 {
-  home.packages = with pkgs; [ ];
+  nixpkgs.config = {
+    allowUnfree = true;
+    allowUnfreePredicate = _: true;
+  };
+  home.packages = with pkgs; [
+    github-copilot-cli
+  ];
 }
