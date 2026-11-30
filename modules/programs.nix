@@ -9,7 +9,4 @@
     allowUnfree = true;
     allowUnfreePredicate = _: true;
   };
-  home.packages = with pkgs; [
-    github-copilot-cli
-  ];
 }

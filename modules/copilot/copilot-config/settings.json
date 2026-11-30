@@ -1,0 +1,37 @@
+{
+  "model": "gpt-6-luna",
+  "contextTier": "default",
+  "planContextTier": "default",
+  "footer": {
+    "showContextWindow": true
+  },
+  "defaultMode": "interactive",
+  "defaultPermissionMode": "manual",
+  "autoUpdate": false,
+  "banner": "never",
+  "theme": "dim",
+  "scrollbar": false,
+  "showReasoning": true,
+  "remoteSessions": false,
+  "remoteExport": false,
+  "enabledPlugins": {
+    "smokescreen-artificial-brain@smokescreen-artificial-brain": true
+  },
+  "extraKnownMarketplaces": {
+    "smokescreen-artificial-brain": {
+      "source": {
+        "source": "directory",
+        "path": "~/projects/smokescreen-artificial-brain"
+      }
+    }
+  },
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "cc-safety-net hook --copilot-cli",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
