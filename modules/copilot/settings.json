@@ -3,15 +3,18 @@
   "contextTier": "default",
   "planContextTier": "default",
   "footer": {
-    "showContextWindow": true
+    "showContextWindow": true,
+    "showAiUsed": true,
+    "showCustom": false
   },
   "defaultMode": "interactive",
   "defaultPermissionMode": "manual",
   "autoUpdate": false,
   "banner": "never",
-  "theme": "dim",
+  "theme": "default",
   "scrollbar": false,
   "showReasoning": true,
+  "transcriptView": "concise",
   "remoteSessions": false,
   "remoteExport": false,
   "enabledPlugins": {
