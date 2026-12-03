@@ -48,6 +48,7 @@
     pkgs.github-copilot-cli
     pkgs.jq
     pkgs.qsv
+    pkgs.uv
     (pkgs.stdenvNoCC.mkDerivation rec {
       pname = "cc-safety-net";
       version = "2.8.1";

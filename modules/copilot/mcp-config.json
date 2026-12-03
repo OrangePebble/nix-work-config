@@ -1,3 +1,41 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "all_confluence": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mcp-bundle-all-confluence@latest",
+        "--index",
+        "https://common.artifactory.cc.bmwgroup.net/artifactory/api/pypi/software-factory-pypi-public/simple",
+        "mcp-bundle-all-confluence",
+        "--atc-confluence",
+        "--cc-confluence"
+      ]
+    },
+    "all_zuul": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mcp-bundle-all-zuul@latest",
+        "--index",
+        "https://common.artifactory.cc.bmwgroup.net/artifactory/api/pypi/software-factory-pypi-public/simple",
+        "mcp-bundle-all-zuul"
+      ]
+    },
+    "sw_dev": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mcp-bundle-sw-dev@latest",
+        "--index",
+        "https://common.artifactory.cc.bmwgroup.net/artifactory/api/pypi/software-factory-pypi-public/simple",
+        "mcp-bundle-sw-dev",
+        "--cc-github",
+        "--cc-jira"
+      ]
+    }
+  }
 }
