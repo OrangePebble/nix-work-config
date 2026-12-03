@@ -1,5 +1,4 @@
 {
-  "model": "gpt-6-luna",
   "contextTier": "default",
   "planContextTier": "default",
   "footer": {
@@ -17,6 +16,9 @@
   "transcriptView": "concise",
   "remoteSessions": false,
   "remoteExport": false,
+  "tabs": {
+    "hide": ["gists", "issues", "pull-requests"]
+  },
   "enabledPlugins": {
     "smokescreen-artificial-brain@smokescreen-artificial-brain": true
   },
