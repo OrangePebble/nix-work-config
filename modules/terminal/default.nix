@@ -59,8 +59,8 @@
       enable = true;
       settings = {
         init.defaultBranch = "main";
-        user.name = vars.git.name;
-        user.email = vars.git.email;
+        user.name = "pedrocasimiro";
+        user.email = "pedro.casimiro@ctw.bmwgroup.com";
         gpg.format = "ssh";
         commit.gpgsign = true;
         user.signingkey = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
