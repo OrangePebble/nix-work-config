@@ -31,6 +31,7 @@
     };
     "copilot/copilot-instructions.md".source = funcs.mkMutableConfigSymlink ./copilot-instructions.md;
     "copilot/mcp-config.json".source = funcs.mkMutableConfigSymlink ./mcp-config.json;
+    "copilot/skills".source = funcs.mkMutableConfigSymlink ./skills;
   };
 
   systemd.user.tmpfiles.rules = [ "d /tmp/ai 0700 - - -" ];
